@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScriptFast - Generator Script Multi-Vendor | OneCalc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-600 text-white grid place-items-center font-bold">O</div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">ScriptFast</h1>
+          <p class="text-xs text-slate-500">Generator Script Otomatis Multi-Vendor</p>
+        </div>
+      </a>
+      <a href="/" class="text-sm text-blue-600 hover:underline">← Kembali ke Beranda</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-8 space-y-6">
+    <!-- WARNING BOX -->
+    <div class="border-2 border-red-500 bg-red-50 text-red-900 rounded-xl p-5">
+      <h2 class="font-bold mb-1">⚠️ PENTING SEBELUM COPY-PASTE SCRIPT</h2>
+      <p class="text-sm leading-relaxed">
+        Pastikan Anda menyesuaikan kembali jenis device (Router/Switch/Versi OS) dan nama
+        interface fisik (seperti <code class="bg-red-100 px-1 rounded">ether1</code>,
+        <code class="bg-red-100 px-1 rounded">FastEthernet0/0</code>) sesuai dengan
+        perangkat asli Anda di lapangan atau di Cisco Packet Tracer.
+      </p>
+    </div>
+
+    <!-- FORM -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Parameter Konfigurasi</h2>
+      <form method="POST" class="space-y-4">
+        <!-- Vendor -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Vendor / Brand</label>
+            <select name="vendor" id="vendorSelect" required onchange="onVendorChange()"
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="">-- Pilih Vendor --</option>
+              <option value="Cisco">Cisco</option>
+              <option value="MikroTik">MikroTik</option>
+            </select>
+          </div>
+
+          <!-- Sub Device (hanya untuk Cisco) -->
+          <div id="deviceWrapper" class="hidden">
+            <label class="block text-sm font-medium text-slate-700 mb-1">Tipe Perangkat</label>
+            <select name="device_type" id="deviceSelect"
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="Cisco Router">Cisco Router</option>
+              <option value="Cisco Switch">Cisco Switch</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Menu Layanan / Fitur</label>
+            <select name="fitur" id="fiturSelect" required onchange="onFiturChange()"
+                    class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="">-- Pilih Fitur --</option>
+              <option value="VLAN">Konfigurasi VLAN</option>
+              <option value="DHCP">Setup DHCP Server</option>
+              <option value="PPPoE">Setup PPPoE Jaringan</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Parameter Dinamis: VLAN -->
+        <div id="paramVLAN" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nama VLAN</label>
+            <input type="text" name="vlan_name" placeholder="Contoh: STAFF"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">VLAN ID</label>
+            <input type="number" name="vlan_id" placeholder="Contoh: 10"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Interface Fisik</label>
+            <input type="text" name="interface" placeholder="Contoh: FastEthernet0/1 atau ether1"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Parameter Dinamis: DHCP -->
+        <div id="paramDHCP" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Jaringan IP Pool</label>
+            <input type="text" name="pool_name" placeholder="Contoh: LAN_STAFF"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">IP Pool Dimulai</label>
+              <input type="text" name="pool_start" placeholder="192.168.1.10"
+                     class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">IP Pool Berakhir</label>
+              <input type="text" name="pool_end" placeholder="192.168.1.100"
+                     class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">IP Gateway / Router Interface</label>
+            <input type="text" name="gateway" placeholder="192.168.1.1"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Interface LAN</label>
+            <input type="text" name="lan_interface" placeholder="Contoh: GigabitEthernet0/0 atau ether2"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Parameter Dinamis: PPPoE -->
+        <div id="paramPPPoE" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Nama Service PPPoE</label>
+            <input type="text" name="service_name" placeholder="Contoh: pppoe-isp"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Username Client</label>
+            <input type="text" name="username" placeholder="Contoh: client01"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Password Client</label>
+            <input type="text" name="password" placeholder="Contoh: rahasia123"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Local Address</label>
+              <input type="text" name="local_address" placeholder="10.10.10.1"
+                     class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Remote Address</label>
+              <input type="text" name="remote_address" placeholder="10.10.10.2"
+                     class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+          Generate Script
+        </button>
+      </form>
+    </section>
+
+    <!-- HASIL -->
+    {% if hasil and hasil.error %}
+      <div class="bg-red-50 border border-red-200 text-red-800 rounded-lg p-4 text-sm">{{ hasil.error }}</div>
+    {% elif hasil %}
+      <section class="bg-slate-900 text-slate-100 rounded-xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <p class="text-xs uppercase text-slate-400">Hasil Script</p>
+            <p class="font-semibold">{{ hasil.vendor }}{% if hasil.device %} - {{ hasil.device }}{% endif %} · {{ hasil.fitur }}</p>
+          </div>
+          <button type="button" onclick="salinKode()"
+                  class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+            Salin Kode
+          </button>
+        </div>
+        <pre id="scriptOutput" class="bg-black/50 border border-slate-700 rounded-lg p-4 text-sm overflow-x-auto whitespace-pre-wrap font-mono">{{ hasil.script }}</pre>
+      </section>
+    {% endif %}
+  </main>
+
+  <script>
+    // Menyembunyikan dropdown tipe device jika vendor bukan Cisco.
+    function onVendorChange() {
+      const vendor = document.getElementById('vendorSelect').value;
+      const wrap = document.getElementById('deviceWrapper');
+      if (vendor === 'Cisco') {
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+        document.getElementById('deviceSelect').value = '';
+      }
+    }
+    // Menampilkan blok parameter sesuai fitur terpilih.
+    function onFiturChange() {
+      const f = document.getElementById('fiturSelect').value;
+      ['VLAN','DHCP','PPPoE'].forEach(k => {
+        document.getElementById('param' + k).classList.add('hidden');
+      });
+      if (f) document.getElementById('param' + f).classList.remove('hidden');
+    }
+    // Menyalin isi <pre> ke clipboard.
+    function salinKode() {
+      const el = document.getElementById('scriptOutput');
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText).then(() => {
+        alert('Script berhasil disalin ke clipboard.');
+      });
+    }
+  </script>
+</body>
+</html>
