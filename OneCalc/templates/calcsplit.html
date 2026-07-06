@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CalCSplit - Estimasi Redaman Fiber Optik | OneCalc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-600 text-white grid place-items-center font-bold">O</div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">CalCSplit</h1>
+          <p class="text-xs text-slate-500">Estimasi Redaman Fiber Optik (dBm)</p>
+        </div>
+      </a>
+      <a href="/" class="text-sm text-blue-600 hover:underline">← Kembali ke Beranda</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-8 grid md:grid-cols-2 gap-8">
+    <!-- =========================================================
+         FORM INPUT
+         ========================================================= -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Data Pengukuran</h2>
+      <form method="POST" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">
+            Daya Sinyal Awal Redaman (dBm)
+          </label>
+          <input type="number" step="0.01" name="daya_awal" required
+                 placeholder="Contoh: -8.50"
+                 class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          <p class="text-xs text-slate-500 mt-1">Nilai pembacaan OPM di titik awal (biasanya negatif).</p>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">
+            Rasio Splitter
+          </label>
+          <select name="splitter" required
+                  class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            <option value="">-- Pilih Rasio Splitter --</option>
+            <optgroup label="Kategori Tanpa Backup">
+              <option value="1:2">1:2</option>
+              <option value="1:4">1:4</option>
+              <option value="1:8">1:8</option>
+              <option value="1:16">1:16</option>
+              <option value="1:32">1:32</option>
+            </optgroup>
+            <optgroup label="Kategori Dengan Backup">
+              <option value="2:2">2:2</option>
+              <option value="2:4">2:4</option>
+              <option value="2:8">2:8</option>
+              <option value="2:16">2:16</option>
+              <option value="2:32">2:32</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <button type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
+          Hitung Estimasi Sisa Daya
+        </button>
+      </form>
+    </section>
+
+    <!-- =========================================================
+         HASIL PERHITUNGAN
+         ========================================================= -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Hasil Estimasi</h2>
+
+      {% if hasil and hasil.error %}
+        <div class="bg-red-50 border border-red-200 text-red-800 rounded-lg p-4 text-sm">
+          {{ hasil.error }}
+        </div>
+      {% elif hasil %}
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between border-b pb-2">
+            <span class="text-slate-500">Jenis Splitter</span>
+            <span class="font-semibold text-slate-900">{{ hasil.splitter }}</span>
+          </div>
+          <div class="flex justify-between border-b pb-2">
+            <span class="text-slate-500">Nilai Redaman Splitter</span>
+            <span class="font-semibold text-slate-900">{{ hasil.loss }} dB</span>
+          </div>
+          <div class="flex justify-between border-b pb-2">
+            <span class="text-slate-500">Daya Sinyal Awal</span>
+            <span class="font-semibold text-slate-900">{{ hasil.daya_awal }} dBm</span>
+          </div>
+          <div class="flex justify-between border-b pb-2">
+            <span class="text-slate-500">Estimasi Sisa Daya</span>
+            <span class="font-bold text-blue-700 text-lg">{{ hasil.sisa_daya }} dBm</span>
+          </div>
+
+          <div class="mt-4 rounded-lg border px-4 py-3 text-sm font-semibold {{ hasil.status_kelas }}">
+            {{ hasil.status_label }}
+          </div>
+        </div>
+      {% else %}
+        <div class="text-sm text-slate-500">
+          Isi form di sisi kiri untuk melihat hasil estimasi sisa daya fiber optik.
+        </div>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>

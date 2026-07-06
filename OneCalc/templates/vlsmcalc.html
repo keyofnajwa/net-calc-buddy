@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VLSMCalC - Kalkulator VLSM Berantai | OneCalc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-600 text-white grid place-items-center font-bold">O</div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">VLSMCalC</h1>
+          <p class="text-xs text-slate-500">Kalkulator Variable Length Subnet Mask</p>
+        </div>
+      </a>
+      <a href="/" class="text-sm text-blue-600 hover:underline">← Kembali ke Beranda</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-6">
+    <!-- FORM -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Konfigurasi Major Network</h2>
+      <form method="POST" id="vlsmForm" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">IP Modal / Major Network</label>
+            <input type="text" name="major_ip" required placeholder="Contoh: 192.168.1.0"
+                   class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Prefix</label>
+            <select name="major_prefix" class="border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              {% for i in range(8, 31) %}
+                <option value="{{ i }}" {% if i == 24 %}selected{% endif %}>/{{ i }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-sm font-medium text-slate-700">Alokasi Ruangan</label>
+            <button type="button" onclick="tambahRuangan()"
+                    class="text-sm bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg transition">
+              + Tambah Alokasi Ruangan
+            </button>
+          </div>
+          <div id="ruanganContainer" class="space-y-2">
+            <!-- Baris awal -->
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 ruangan-row">
+              <input type="text" name="nama_ruangan[]" placeholder="Nama Ruangan (misal: Lab Komputer)"
+                     class="border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required />
+              <input type="number" min="1" name="jumlah_host[]" placeholder="Jumlah Kebutuhan Host"
+                     class="border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required />
+              <button type="button" onclick="hapusRuangan(this)"
+                      class="text-red-600 hover:text-red-800 text-sm px-3">Hapus</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+          Hitung Alokasi VLSM
+        </button>
+      </form>
+    </section>
+
+    <!-- HASIL -->
+    <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900 mb-4">Hasil Alokasi VLSM</h2>
+
+      {% if hasil and hasil.error %}
+        <div class="bg-red-50 border border-red-200 text-red-800 rounded-lg p-4 text-sm">{{ hasil.error }}</div>
+      {% elif hasil %}
+        <p class="text-sm text-slate-600 mb-3">Major Network: <span class="font-mono font-semibold text-blue-700">{{ hasil.major }}</span></p>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm border border-slate-200">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="px-3 py-2 text-left border-b">Nama Ruangan / Subnet</th>
+                <th class="px-3 py-2 text-left border-b">Kebutuhan vs Kapasitas</th>
+                <th class="px-3 py-2 text-left border-b">CIDR</th>
+                <th class="px-3 py-2 text-left border-b">Subnet Mask</th>
+                <th class="px-3 py-2 text-left border-b">Network</th>
+                <th class="px-3 py-2 text-left border-b">Rentang IP Usable</th>
+                <th class="px-3 py-2 text-left border-b">Broadcast</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in hasil.alokasi %}
+                <tr class="odd:bg-white even:bg-slate-50">
+                  <td class="px-3 py-2 border-b font-medium">{{ r.nama }}</td>
+                  <td class="px-3 py-2 border-b">Kebutuhan {{ r.kebutuhan }} Host / Kapasitas {{ r.kapasitas }} Host</td>
+                  <td class="px-3 py-2 border-b font-mono text-blue-700">/{{ r.prefix }}</td>
+                  <td class="px-3 py-2 border-b font-mono">{{ r.netmask }}</td>
+                  <td class="px-3 py-2 border-b font-mono">{{ r.network }}</td>
+                  <td class="px-3 py-2 border-b font-mono">{{ r.range }}</td>
+                  <td class="px-3 py-2 border-b font-mono">{{ r.broadcast }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-5 border border-blue-200 bg-blue-50 rounded-lg p-4 text-sm">
+          <p class="font-semibold text-blue-900 mb-1">Sisa Blok IP Belum Teralokasi</p>
+          <p class="text-blue-900">Jumlah IP tersisa: <span class="font-mono font-semibold">{{ hasil.sisa.jumlah_ip }}</span></p>
+          <p class="text-blue-900">Rentang: <span class="font-mono font-semibold">{{ hasil.sisa.range }}</span></p>
+        </div>
+      {% else %}
+        <p class="text-sm text-slate-500">Tambahkan minimal satu alokasi ruangan lalu klik "Hitung Alokasi VLSM".</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <script>
+    // Menambah baris alokasi ruangan secara dinamis ke dalam form.
+    function tambahRuangan() {
+      const container = document.getElementById('ruanganContainer');
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 ruangan-row';
+      row.innerHTML = `
+        <input type="text" name="nama_ruangan[]" placeholder="Nama Ruangan"
+               class="border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required />
+        <input type="number" min="1" name="jumlah_host[]" placeholder="Jumlah Kebutuhan Host"
+               class="border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" required />
+        <button type="button" onclick="hapusRuangan(this)" class="text-red-600 hover:text-red-800 text-sm px-3">Hapus</button>`;
+      container.appendChild(row);
+    }
+    // Menghapus baris ruangan (menyisakan minimal 1 baris).
+    function hapusRuangan(btn) {
+      const rows = document.querySelectorAll('.ruangan-row');
+      if (rows.length <= 1) return;
+      btn.parentElement.remove();
+    }
+  </script>
+</body>
+</html>
