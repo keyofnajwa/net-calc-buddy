@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OneCalc - Portal Utilitas Jaringan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- =========================================================
+       HEADER NAVIGASI ATAS
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-blue-600 text-white grid place-items-center font-bold">O</div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900 leading-tight">OneCalc</h1>
+          <p class="text-xs text-slate-500">Portal Utilitas Jaringan Terpadu</p>
+        </div>
+      </a>
+      <span class="hidden sm:inline text-sm text-slate-500">Enterprise Network Toolkit</span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-10">
+    <!-- =========================================================
+         DISCLAIMER BOX (WAJIB DITAMPILKAN)
+         ========================================================= -->
+    <div class="border border-amber-300 bg-amber-50 text-amber-900 rounded-xl p-5 mb-8 shadow-sm">
+      <div class="flex items-start gap-3">
+        <div class="text-2xl">⚠️</div>
+        <div>
+          <h2 class="font-semibold text-amber-900 mb-1">Disclaimer Penting</h2>
+          <p class="text-sm leading-relaxed">
+            Website ini sangat memungkinkan melakukan kesalahan, terlebih lagi pada
+            <strong>CalCSplit</strong> karena masih banyak faktor eksternal di lapangan yang
+            dapat menyebabkan banyaknya kabel fiber optik losses. Maka dari itu, fitur
+            tersebut hanyalah <strong>ESTIMASI SISA dB PADA FIBER OPTIK</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         JUDUL SECTION MENU
+         ========================================================= -->
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-slate-900">Pilih Menu Fitur</h2>
+      <p class="text-slate-500 text-sm">Kumpulan alat bantu perhitungan jaringan yang sering dipakai di lapangan.</p>
+    </div>
+
+    <!-- =========================================================
+         GRID MENU FITUR
+         ========================================================= -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Kartu Fitur 1 -->
+      <a href="/calcsplit" class="group bg-white border border-slate-200 hover:border-blue-400 hover:shadow-lg transition rounded-xl p-6">
+        <div class="flex items-center gap-4 mb-3">
+          <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-700 grid place-items-center text-2xl">📡</div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700">CalCSplit</h3>
+            <p class="text-xs text-slate-500">Estimasi Redaman Fiber Optik (dBm)</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600">Menghitung estimasi sisa daya sinyal fiber optik setelah melewati passive splitter PON.</p>
+      </a>
+
+      <!-- Kartu Fitur 2 -->
+      <a href="/calcipv4" class="group bg-white border border-slate-200 hover:border-blue-400 hover:shadow-lg transition rounded-xl p-6">
+        <div class="flex items-center gap-4 mb-3">
+          <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-700 grid place-items-center text-2xl">🌐</div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700">CalCIPv4</h3>
+            <p class="text-xs text-slate-500">Kalkulator Subnet IPv4</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600">Menghitung Network, Broadcast, Rentang Host Usable, Kelas, dan Netmask dari alamat IPv4.</p>
+      </a>
+
+      <!-- Kartu Fitur 3 -->
+      <a href="/vlsmcalc" class="group bg-white border border-slate-200 hover:border-blue-400 hover:shadow-lg transition rounded-xl p-6">
+        <div class="flex items-center gap-4 mb-3">
+          <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-700 grid place-items-center text-2xl">🧮</div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700">VLSMCalC</h3>
+            <p class="text-xs text-slate-500">Kalkulator VLSM Berantai</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600">Melakukan alokasi Variable Length Subnet Mask secara berurutan berdasarkan kebutuhan host.</p>
+      </a>
+
+      <!-- Kartu Fitur 4 -->
+      <a href="/scriptfast" class="group bg-white border border-slate-200 hover:border-blue-400 hover:shadow-lg transition rounded-xl p-6">
+        <div class="flex items-center gap-4 mb-3">
+          <div class="w-12 h-12 rounded-lg bg-blue-100 text-blue-700 grid place-items-center text-2xl">⚡</div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900 group-hover:text-blue-700">ScriptFast</h3>
+            <p class="text-xs text-slate-500">Generator Script Multi-Vendor</p>
+          </div>
+        </div>
+        <p class="text-sm text-slate-600">Menghasilkan script konfigurasi otomatis untuk perangkat Cisco dan MikroTik.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-6 py-8 text-center text-xs text-slate-400">
+    © OneCalc - Utility for Network Engineers
+  </footer>
+</body>
+</html>
